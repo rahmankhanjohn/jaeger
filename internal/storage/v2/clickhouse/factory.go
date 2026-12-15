@@ -14,6 +14,7 @@ import (
 
 	"github.com/ClickHouse/clickhouse-go/v2"
 	"github.com/ClickHouse/clickhouse-go/v2/lib/driver"
+	"go.uber.org/zap"
 
 	expression "github.com/jaegertracing/jaeger-idl/query/expression/v1"
 	"github.com/jaegertracing/jaeger/internal/metrics"
@@ -294,6 +295,9 @@ func NewFactory(ctx context.Context, cfg Configuration, telset telemetry.Setting
 	if err := checkHoistedColumns(ctx, conn, hoistedColumns); err != nil {
 		return nil, err
 	}
+	// The line is logged for an empty list as well, so that an operator who configured hoisted
+	// attributes and sees an empty list knows that the configuration did not reach the factory.
+	telset.Logger.Info("hoisted columns that the trace reader searches", zap.Objects("hoisted_columns", hoistedColumns))
 
 	success = true
 	f.conn = conn
